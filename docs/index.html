@@ -69,6 +69,13 @@ details a{color:var(--accent)}
   <div class="ramp" style="background:linear-gradient(90deg,#0d0887,#7e03a8,#cc4778,#f89540,#f0f921)"></div>
   <div class="ramp-lbl"><span>0</span><span>70 Mg/ha</span></div>
 
+  <label class="layer"><input type="checkbox" id="ck_rf">
+    <span class="nm">Circumboreal RF map</span><span class="un">Mg/ha</span></label>
+  <div class="ldesc">Published 30&nbsp;m biomass density of Duncanson et al.
+  (2026), on the same colour scale, for comparison.</div>
+  <div class="ramp" style="background:linear-gradient(90deg,#440154,#3b528b,#21918c,#5ec962,#fde725)"></div>
+  <div class="ramp-lbl"><span>0</span><span>160 Mg/ha</span></div>
+
   <label class="layer"><input type="checkbox" id="ck_ht">
     <span class="nm">Canopy height</span><span class="un">m</span></label>
   <div class="ldesc">Predicted ATL08 h_canopy (RH98) vegetation height.</div>
@@ -125,6 +132,10 @@ const dataUrl = (col, band, rescale, cmap) =>
 // Colour is kept for the data: water is white and land without data light grey.
 const WATER = "#ffffff", LAND = "#e3e3e3", LINE = "#9a9a9a", TEXT = "#555555";
 const BOUNDS = [-180, 35.8, 180, 78.6];
+// published circumboreal RF map (Duncanson et al., 2026), MAAP STAC
+const RF = "https://titiler-pgstac.maap-project.org/collections/icesat2-boreal-v3.1-agb" +
+  "/tiles/WebMercatorQuad/{z}/{x}/{y}?assets=cog&expression=b1" +
+  "&rescale=0,160&colormap_name=viridis";
 const raster = (tiles) => ({type: "raster", tiles: [tiles], tileSize: 256,
                             minzoom: 6, maxzoom: 12, bounds: BOUNDS});
 // Boreal forest/taiga biome of Olson et al. (2001), simplified to 1.5 km
@@ -140,6 +151,7 @@ const map = new maplibregl.Map({
     sources: {
       agb: raster(dataUrl(AGB, "b1", "0,160", "viridis")),
       sd:  raster(dataUrl(AGB, "b2", "0,70", "plasma")),
+      rf:  raster(RF),
       ht:  raster(dataUrl(HT,  "b1", "0,30", "inferno")),
       omt: {type: "vector", url: "https://tiles.openfreemap.org/planet",
             attribution: "Basemap &copy; OpenFreeMap, OpenMapTiles, OpenStreetMap contributors | Boreal domain: Olson et al. (2001) | Prithvi-EO-2.0 / UAH / NASA MSFC"},
@@ -149,6 +161,7 @@ const map = new maplibregl.Map({
       {id: "land", type: "background", paint: {"background-color": LAND}},
       {id: "agb", type: "raster", source: "agb"},
       {id: "sd", type: "raster", source: "sd", layout: {visibility: "none"}},
+      {id: "rf", type: "raster", source: "rf", layout: {visibility: "none"}},
       {id: "ht", type: "raster", source: "ht", layout: {visibility: "none"}},
       // water is drawn above the data layers, so ocean, lakes and rivers are
       // always white, whatever the rasters carry along shorelines
@@ -182,8 +195,8 @@ const map = new maplibregl.Map({
 map.addControl(new maplibregl.NavigationControl({showCompass: false}));
 map.addControl(new maplibregl.ScaleControl({unit: "metric"}), "bottom-left");
 
-const DATA = ["agb", "sd", "ht"];
-const toggles = {ck_agb: ["agb"], ck_sd: ["sd"], ck_ht: ["ht"],
+const DATA = ["agb", "sd", "rf", "ht"];
+const toggles = {ck_agb: ["agb"], ck_sd: ["sd"], ck_rf: ["rf"], ck_ht: ["ht"],
                  ck_boreal: ["boreal-halo", "boreal"],
                  ck_labels: ["border", "place"]};
 for (const [ck, ids] of Object.entries(toggles))
